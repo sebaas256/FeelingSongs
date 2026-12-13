@@ -1,77 +1,71 @@
-@import url("https://fonts.googleapis.com/css2?family=Audiowide&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap");
-
+/* Las fuentes van antes del import de Tailwind (v4) */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=DM+Sans:wght@400;500;700&display=swap");
 @import "tailwindcss";
-
+ 
 :root {
-  --bg: #0a0118;
-  --bg-elevated: #120a24;
-  --surface: #170f2c;
-  --surface-border: #2c1c4a;
-  --neon-cyan: #05e8f2;
-  --neon-magenta: #ff2f92;
-  --neon-violet: #a855f7;
-  --text-primary: #f5f1ff;
-  --text-muted: #9385b8;
+  --ink: #262626;
+  --cream: #f3e9d8;
+  --paper: #fff8ea;
+  --pink: #ff5fa2;
+  --purple: #7b5cd6;
+  --orange: #ff8a3d;
+  --yellow: #ffc93c;
 }
  
 html {
-  background: var(--bg);
-  color-scheme: dark;
+  background: var(--ink);
 }
  
 body {
-  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-family: "DM Sans", system-ui, sans-serif;
 }
  
+/* Tipografía gordita estilo años 70 (usa font-black / font-extrabold en el HTML) */
 .font-display {
-  font-family: "Audiowide", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
 }
  
-.font-mono-readout {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+/* Disco de vinilo; --label cambia el color de la etiqueta central */
+.vinyl {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle, var(--paper) 0 3px, var(--label, var(--pink)) 3px 15px, transparent 15px),
+    repeating-radial-gradient(circle, #262626 0 2px, #3b3b3b 2px 3px);
 }
  
-/* --- Piso de rejilla en perspectiva (horizonte synth-wave) ------------ */
-.bg-grid-lines {
-  background-image:
-    repeating-linear-gradient(0deg, transparent 0 38px, rgba(5, 232, 242, 0.35) 38px 40px),
-    repeating-linear-gradient(90deg, transparent 0 38px, rgba(255, 47, 146, 0.22) 38px 40px);
-  background-size: 40px 40px;
+.group:hover .vinyl {
+  animation: giro 2.4s linear infinite;
 }
  
-@keyframes grid-scroll {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 0 400px, 0 0; }
+.pig {
+  animation: flotar 5s ease-in-out infinite;
 }
  
-.animate-grid-scroll {
-  animation: grid-scroll 9s linear infinite;
+@keyframes giro {
+  to { transform: rotate(360deg); }
 }
  
-/* --- Textura de scanlines muy sutil (CRT) ------------------------------ */
-.bg-scanlines {
-  background-image: repeating-linear-gradient(
-    0deg,
-    rgba(255, 255, 255, 0.4) 0px,
-    rgba(255, 255, 255, 0.4) 1px,
-    transparent 1px,
-    transparent 3px
-  );
+@keyframes flotar {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-14px) rotate(3deg); }
 }
  
-/* --- Pulso del indicador "en vivo" ------------------------------------- */
-@keyframes signal-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.85); }
-}
- 
-.animate-signal-pulse {
-  animation: signal-pulse 2s ease-in-out infinite;
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
 }
  
 @media (prefers-reduced-motion: reduce) {
-  .animate-grid-scroll,
-  .animate-signal-pulse {
+  .pig,
+  .group:hover .vinyl {
     animation: none;
   }
+  * {
+    transition: none !important;
+  }
 }
+ 

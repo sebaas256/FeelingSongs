@@ -1,128 +1,120 @@
 ---
 // src/pages/index.astro
 import "../styles/global.css";
-
+ 
 interface Resultado {
   titulo: string;
   artista: string;
   anio: number;
-  match: number; // porcentaje de coincidencia semántica (0-100)
+  match: number | string;
 }
-
+ 
+// Datos de muestra: se ven hasta que hagas tu primera búsqueda
 const resultados: Resultado[] = [
   { titulo: "Looking for Love", artista: "Whitesnake", anio: 1987, match: 95 },
   { titulo: "Wish You Were Here", artista: "Pink Floyd", anio: 1975, match: 88 },
   { titulo: "Who's That Girl?", artista: "Eurythmics", anio: 1983, match: 82 },
   { titulo: "Alone Again", artista: "Dokken", anio: 1985, match: 78 },
 ];
-
-// Color de la señal según qué tan fuerte es la coincidencia (evita usar
-// siempre el mismo acento y refuerza la idea de "intensidad de señal").
-function colorDeSenal(match: number) {
-  if (match >= 90) return "var(--neon-cyan)";
-  if (match >= 80) return "var(--neon-violet)";
-  return "var(--neon-magenta)";
-}
-
+ 
 const sugerencias = [
   "Nostalgia de los 80s",
-  "Euforia nocturna en la ciudad",
+  "Empezar con ánimo el día",
   "Desamor en carretera",
   "Calma antes de dormir",
 ];
 ---
-
+ 
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Buscador de Emociones Musicales</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300e5ff'/%3E%3Cstop offset='100%25' stop-color='%23ff4fd8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='url(%23g)' stroke-width='8'/%3E%3Ccircle cx='32' cy='32' r='8' fill='url(%23g)'/%3E%3C/svg%3E"
-    />
-    <meta
-      name="description"
-      content="Escribe lo que sientes y una IA encontrará la canción que mejor sintoniza con tu emoción."
-    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Feeling Songs | Encuentra tu sintonía</title>
+    <meta name="description" content="Cuenta lo que sientes y una IA te recomienda la canción que mejor lo acompaña." />
   </head>
-  <body class="relative min-h-screen bg-[var(--bg)] text-[var(--text-primary)] antialiased selection:bg-[var(--neon-magenta)]/40">
-    <!-- Textura CRT sutil sobre toda la página -->
-    <div class="pointer-events-none fixed inset-0 z-50 bg-scanlines opacity-[0.03]"></div>
-
-    <!-- Barra superior mínima -->
-    <header class="relative z-20 mx-auto flex max-w-6xl items-center justify-between px-6 py-6 sm:px-8">
-      <span class="font-display text-sm tracking-[0.25em] text-[var(--text-primary)]">
-        FEELING<span class="text-[var(--neon-cyan)]">//</span>SONGS
-      </span>
-      <span class="hidden items-center gap-2 font-mono-readout text-xs text-[var(--text-muted)] sm:flex">
-        <span class="h-2 w-2 rounded-full bg-[var(--neon-magenta)] animate-signal-pulse"></span>
-        EN VIVO
-      </span>
-    </header>
-
+  <body class="bg-[var(--ink)] text-[var(--cream)] antialiased selection:bg-[var(--pink)] selection:text-[var(--ink)]">
     <!-- HERO -->
-    <section class="relative overflow-hidden px-6 pb-28 pt-10 sm:px-8 sm:pb-36">
-      <!-- Resplandor tipo "sol" synth-wave detrás del título -->
-      <div
-        class="pointer-events-none absolute left-1/2 top-4 h-72 w-72 -translate-x-1/2 rounded-full opacity-40 blur-3xl sm:h-96 sm:w-96"
-        style="background: radial-gradient(circle, var(--neon-magenta) 0%, var(--neon-violet) 45%, transparent 72%);"
-      >
-      </div>
-
-      <!-- Piso de rejilla en perspectiva -->
-      <div
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-40 overflow-hidden sm:h-56"
-        style="mask-image: linear-gradient(to top, black, transparent); -webkit-mask-image: linear-gradient(to top, black, transparent);"
-      >
-        <div class="absolute inset-0" style="transform: perspective(300px) rotateX(65deg); transform-origin: bottom;">
-          <div class="absolute inset-0 bg-grid-lines animate-grid-scroll"></div>
-        </div>
-      </div>
-
-      <div class="relative z-10 mx-auto max-w-3xl text-center">
-        <p class="font-mono-readout text-xs tracking-[0.3em] text-[var(--neon-cyan)]">
-          IA · BÚSQUEDA SEMÁNTICA MUSICAL
-        </p>
-
-        <h1 class="font-display mt-5 text-4xl leading-tight text-transparent sm:text-6xl">
-          <span class="bg-gradient-to-r from-[var(--neon-cyan)] via-[var(--neon-violet)] to-[var(--neon-magenta)] bg-clip-text">
-            Encuentra tu sintonía
-          </span>
+    <section class="relative overflow-hidden bg-[var(--ink)] pb-32">
+      <!-- Prisma que descompone la luz en cintas de colores -->
+      <svg class="pointer-events-none absolute inset-x-0 top-0 h-[520px] w-full" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <path id="onda" d="M200 290 C 420 40, 620 30, 780 110 S 1110 200, 1460 70" fill="none" stroke-width="18" stroke-linecap="round" />
+          <path id="chispa" d="M0 -12 Q0 0 12 0 Q0 0 0 12 Q0 0 -12 0 Q0 0 0 -12Z" />
+        </defs>
+        <use href="#onda" stroke="#ffc93c" />
+        <use href="#onda" stroke="#ff8a3d" transform="translate(0 20)" />
+        <use href="#onda" stroke="#ff5fa2" transform="translate(0 40)" />
+        <use href="#onda" stroke="#7b5cd6" transform="translate(0 60)" />
+        <path d="M-10 302 L100 286" stroke="#f3e9d8" stroke-width="6" stroke-linecap="round" fill="none" />
+        <polygon points="150,185 235,335 65,335" fill="#333" stroke="#f3e9d8" stroke-width="5" stroke-linejoin="round" />
+        <use href="#chispa" x="330" y="380" fill="#ffc93c" />
+        <use href="#chispa" x="1000" y="300" fill="#f3e9d8" />
+        <use href="#chispa" x="1250" y="210" fill="#ff5fa2" />
+        <use href="#chispa" x="90" y="120" fill="#f3e9d8" />
+      </svg>
+ 
+      <!-- Cerdito globo -->
+      <svg class="pig pointer-events-none absolute right-[6%] top-[310px] hidden w-[150px] md:block" viewBox="0 0 160 190" aria-hidden="true">
+        <path d="M80 112 C 84 140 70 150 76 180" fill="none" stroke="#f3e9d8" stroke-width="2.5" />
+        <path d="M58 44 C 30 8, 6 20, 12 42 C 28 36, 44 44, 58 54Z" fill="#f3e9d8" stroke="#262626" stroke-width="3.5" />
+        <path d="M102 44 C 130 8, 154 20, 148 42 C 132 36, 116 44, 102 54Z" fill="#f3e9d8" stroke="#262626" stroke-width="3.5" />
+        <path d="M40 34 L34 8 L62 22Z" fill="#ff5fa2" stroke="#262626" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="M120 34 L126 8 L98 22Z" fill="#ff5fa2" stroke="#262626" stroke-width="3.5" stroke-linejoin="round" />
+        <ellipse cx="80" cy="64" rx="58" ry="46" fill="#ff5fa2" stroke="#262626" stroke-width="4" />
+        <ellipse cx="80" cy="76" rx="20" ry="14" fill="#ffb3d1" stroke="#262626" stroke-width="3.5" />
+        <circle cx="73" cy="76" r="3" fill="#262626" />
+        <circle cx="87" cy="76" r="3" fill="#262626" />
+        <circle cx="56" cy="52" r="5" fill="#262626" />
+        <circle cx="104" cy="52" r="5" fill="#262626" />
+        <path d="M72 108 L80 118 L88 108Z" fill="#ff5fa2" stroke="#262626" stroke-width="3" stroke-linejoin="round" />
+      </svg>
+ 
+      <header class="relative z-10 mx-auto flex max-w-5xl items-center gap-3 px-6 py-6 sm:px-8">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#333" />
+          <path d="M26 12 L44 50 H8 Z" fill="#262626" stroke="#f3e9d8" stroke-width="4" stroke-linejoin="round" />
+          <path d="M37 30 L60 18 M37 40 L60 38" stroke="#ffc93c" stroke-width="4" stroke-linecap="round" />
+        </svg>
+        <span class="font-display text-xl font-black">Feeling Songs</span>
+      </header>
+ 
+      <div class="relative z-10 mx-auto max-w-2xl px-6 pt-24 text-center sm:px-8 sm:pt-28">
+        <span class="inline-block rounded-full border-2 border-[var(--pink)] bg-[var(--ink)] px-4 py-1 text-sm font-bold">
+          Búsqueda musical con IA
+        </span>
+        <h1 class="font-display mt-5 text-5xl font-black leading-[1.02] sm:text-7xl" style="text-shadow: 3px 4px 0 var(--purple);">
+          Encuentra tu sintonía
         </h1>
-
-        <p class="mx-auto mt-6 max-w-xl text-base text-[var(--text-muted)] sm:text-lg">
-          Escribe lo que sientes o la atmósfera que buscas y la IA encontrará
-          la canción perfecta.
+        <p class="mx-auto mt-6 max-w-xl text-base font-medium text-[var(--cream)]/80 sm:text-lg">
+          Escribe lo que sientes o la atmósfera que buscas y la IA encontrará la canción perfecta.
         </p>
-
-        <!-- Barra de búsqueda -->
-        <form id="searchForm" class="mx-auto mt-10 flex max-w-2xl flex-col gap-3 sm:flex-row">
+ 
+        <form id="searchForm" class="mx-auto mt-10 flex max-w-2xl flex-col gap-4 sm:flex-row">
           <label for="busqueda" class="sr-only">Describe tu emoción o la atmósfera que buscas</label>
           <input
             id="busqueda"
             type="text"
             placeholder="¿Qué tipo de música o emoción buscas hoy?"
-            class="w-full flex-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface)]/80 px-6 py-4 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none backdrop-blur transition focus:border-[var(--neon-cyan)] focus:shadow-[0_0_25px_-6px_var(--neon-cyan)]"
+            class="w-full flex-1 rounded-full border-[3px] border-[var(--ink)] bg-[var(--paper)] px-6 py-4 text-base font-medium text-[var(--ink)] shadow-[5px_5px_0_var(--pink)] placeholder:text-[var(--ink)]/55"
           />
           <button
             type="submit"
-            class="shrink-0 rounded-full bg-gradient-to-r from-[var(--neon-magenta)] to-[var(--neon-violet)] px-8 py-4 font-semibold text-white transition hover:shadow-[0_0_30px_-4px_var(--neon-magenta)] active:scale-[0.97]"
+            class="font-display shrink-0 cursor-pointer rounded-full border-[3px] border-[var(--ink)] bg-[var(--yellow)] px-9 py-4 text-lg font-black text-[var(--ink)] shadow-[5px_5px_0_var(--purple)] transition hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none"
           >
             Buscar
           </button>
         </form>
-
-        <!-- Chips de sugerencia -->
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
-          <span class="font-mono-readout text-xs text-[var(--text-muted)]">Prueba con:</span>
+ 
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-2">
+          <span class="text-sm font-medium text-[var(--cream)]/70">Prueba con:</span>
           {
             sugerencias.map((s) => (
               <button
                 type="button"
                 data-suggestion={s}
-                class="suggestion-chip rounded-full border border-[var(--surface-border)] bg-[var(--surface)]/50 px-3 py-1 text-xs text-[var(--text-muted)] transition hover:border-[var(--neon-cyan)]/60 hover:text-[var(--text-primary)]"
+                class="suggestion-chip cursor-pointer rounded-full border-2 border-[var(--cream)]/40 px-3 py-1 text-sm font-medium transition hover:border-[var(--pink)] hover:bg-[var(--pink)] hover:text-[var(--ink)]"
               >
                 {s}
               </button>
@@ -130,90 +122,93 @@ const sugerencias = [
           }
         </div>
       </div>
+ 
+      <!-- Borde ondulado hacia la sección crema -->
+      <svg class="absolute inset-x-0 bottom-[-1px] h-16 w-full sm:h-20" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 60 C 240 0, 480 100, 720 50 S 1200 0, 1440 60 V 100 H0 Z" fill="#f3e9d8" />
+      </svg>
     </section>
-
+ 
     <!-- RESULTADOS -->
-    <section class="relative z-10 mx-auto max-w-5xl px-6 pb-24 sm:px-8">
-      <div class="mb-8 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p class="font-mono-readout text-xs tracking-[0.3em] text-[var(--neon-cyan)]">
-            COINCIDENCIAS DETECTADAS
-          </p>
-          <h2 id="resultsCount" class="mt-2 text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
+    <main class="bg-[var(--cream)] pb-24 pt-6 text-[var(--ink)]">
+      <section class="mx-auto max-w-5xl px-6 sm:px-8">
+        <div class="mb-10 flex items-end justify-between gap-6">
+          <h2 id="resultsCount" class="font-display text-3xl font-black leading-tight sm:text-4xl">
             {resultados.length} canciones sintonizadas con tu búsqueda
           </h2>
+          <!-- Submarino amarillo -->
+          <svg class="hidden w-36 shrink-0 sm:block" viewBox="0 0 160 90" aria-hidden="true">
+            <path d="M63 8 V0 H80" fill="none" stroke="#262626" stroke-width="3.5" stroke-linecap="round" />
+            <rect x="48" y="8" width="28" height="22" rx="7" fill="#ffc93c" stroke="#262626" stroke-width="3.5" />
+            <rect x="12" y="26" width="126" height="48" rx="24" fill="#ffc93c" stroke="#262626" stroke-width="4" />
+            <circle cx="48" cy="50" r="8" fill="#f3e9d8" stroke="#262626" stroke-width="3.5" />
+            <circle cx="76" cy="50" r="8" fill="#f3e9d8" stroke="#262626" stroke-width="3.5" />
+            <circle cx="104" cy="50" r="8" fill="#f3e9d8" stroke="#262626" stroke-width="3.5" />
+            <path d="M138 40 L154 32 M138 60 L154 68" stroke="#262626" stroke-width="4" stroke-linecap="round" />
+            <circle cx="148" cy="14" r="4" fill="none" stroke="#262626" stroke-width="2.5" />
+            <circle cx="132" cy="8" r="2.5" fill="none" stroke="#262626" stroke-width="2.5" />
+          </svg>
         </div>
-      </div>
-
-      <div id="resultsGrid" class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {
-          resultados.map((r) => (
-            <article class="group relative overflow-hidden rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)]/60 p-6 backdrop-blur transition duration-300 hover:-translate-y-1.5">
-              <div
-                class="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition duration-300 group-hover:opacity-100"
-                style={`box-shadow: 0 0 0 1px color-mix(in srgb, ${colorDeSenal(r.match)} 45%, transparent), 0 0 30px -8px ${colorDeSenal(r.match)};`}
-              />
-
-              <div class="relative z-10 flex items-center gap-5">
-                <!-- Anillo de coincidencia estilo VU-meter -->
-                <div
-                  class="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full"
-                  style={`background: conic-gradient(from -90deg, ${colorDeSenal(r.match)} ${r.match}%, rgba(255,255,255,0.08) ${r.match}% 100%);`}
-                >
-                  <div class="flex h-[68px] w-[68px] flex-col items-center justify-center rounded-full bg-[var(--bg-elevated)]">
-                    <span class="font-mono-readout text-lg font-bold text-[var(--text-primary)]">
-                      {r.match}%
-                    </span>
-                  </div>
-                </div>
-
-                <div class="min-w-0">
-                  <h3 class="truncate text-lg font-semibold text-[var(--text-primary)]">
-                    {r.titulo}
-                  </h3>
-                  <p class="truncate text-sm text-[var(--text-muted)]">
-                    {r.artista} · {r.anio}
-                  </p>
-                  <p
-                    class="font-mono-readout mt-2 text-[11px] tracking-wide"
-                    style={`color: ${colorDeSenal(r.match)}`}
-                  >
-                    SEÑAL {r.match >= 90 ? "FUERTE" : r.match >= 80 ? "MEDIA" : "DÉBIL"}
-                  </p>
-                </div>
-              </div>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <!-- FOOTER -->
-    <footer class="relative z-10 border-t border-[var(--surface-border)] px-6 py-8 text-center sm:px-8">
-      <p class="font-mono-readout text-xs text-[var(--text-muted)]">
-        Buscador de Emociones Musicales — sintonizado con IA
-      </p>
+        <div id="resultsGrid" data-inicial={JSON.stringify(resultados)} class="grid grid-cols-1 gap-8 sm:grid-cols-2"></div>
+      </section>
+    </main>
+ 
+    <footer class="bg-[var(--ink)] px-6 py-8 text-center sm:px-8">
+      <p class="text-sm font-medium text-[var(--cream)]/70">Hecho con cariño, discos viejos e inteligencia artificial</p>
     </footer>
-
+ 
     <script>
-      // 1. Definir la lógica de colores para usarla en el cliente
-      // Agregamos el tipo ": number" a match para que TypeScript sepa qué es
-      function colorDeSenal(match: number) {
-        if (match >= 90) return "var(--neon-cyan)";
-        if (match >= 80) return "var(--neon-violet)";
-        return "var(--neon-magenta)";
+      interface Cancion {
+        titulo: string;
+        artista: string;
+        anio: number | string;
+        match: number | string;
       }
-
+ 
+      // El color de la tarjeta indica qué tan cerca está la canción de lo que escribiste
+      function nivel(match: number) {
+        if (match >= 90) return { color: "#ffc93c", texto: "Sintonía perfecta", tinta: "#262626" };
+        if (match >= 80) return { color: "#ff5fa2", texto: "Muy cerca de lo que sientes", tinta: "#262626" };
+        return { color: "#7b5cd6", texto: "Una opción parecida", tinta: "#fff8ea" };
+      }
+ 
+      function esc(valor: unknown) {
+        const d = document.createElement("div");
+        d.textContent = String(valor ?? "");
+        return d.innerHTML;
+      }
+ 
+      function tarjeta(r: Cancion) {
+        const p = parseInt(String(r.match)) || 0;
+        const { color, texto, tinta } = nivel(p);
+        return `
+          <article class="group rounded-[22px] border-[3px] border-[var(--ink)] bg-[var(--paper)] p-5 text-[var(--ink)] transition duration-200 hover:-translate-y-1" style="box-shadow: 8px 8px 0 ${color}">
+            <div class="flex items-center gap-4">
+              <div class="vinyl" style="--label:${color}"></div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-display truncate text-xl font-extrabold">${esc(r.titulo)}</h3>
+                <p class="truncate text-sm font-medium opacity-70">${esc(r.artista)}, ${esc(r.anio)}</p>
+                <p class="mt-1 text-sm font-bold">${texto}</p>
+              </div>
+              <div class="font-display flex h-16 min-w-16 shrink-0 items-center justify-center rounded-full border-[3px] border-[var(--ink)] px-2 text-xl font-black" style="background:${color};color:${tinta}">${p}%</div>
+            </div>
+          </article>`;
+      }
+ 
+      function pintar(canciones: Cancion[], grid: HTMLElement, contador: HTMLElement | null) {
+        grid.innerHTML = canciones.map(tarjeta).join("");
+        if (contador) contador.innerText = `${canciones.length} canciones sintonizadas con tu búsqueda`;
+      }
+ 
       document.addEventListener("DOMContentLoaded", () => {
-        // 2. Variables de elementos del DOM
-        const searchForm = document.getElementById("searchForm");
-        // Le indicamos explícitamente a TypeScript que esto es un HTMLInputElement (o nulo)
+        const form = document.getElementById("searchForm");
         const input = document.getElementById("busqueda") as HTMLInputElement | null;
-        const resultsGrid = document.getElementById("resultsGrid");
-        const resultsCount = document.getElementById("resultsCount");
-
-        // 3. Al tocar una sugerencia, la coloca en el input de búsqueda.
-        // Le indicamos a querySelectorAll que está buscando un HTMLButtonElement
+        const grid = document.getElementById("resultsGrid");
+        const contador = document.getElementById("resultsCount");
+        if (!grid) return;
+ 
+        pintar(JSON.parse(grid.dataset.inicial || "[]"), grid, contador);
+ 
         document.querySelectorAll<HTMLButtonElement>(".suggestion-chip").forEach((chip) => {
           chip.addEventListener("click", () => {
             if (input) {
@@ -222,100 +217,40 @@ const sugerencias = [
             }
           });
         });
-
-        // 4. Lógica principal de búsqueda al enviar el formulario
-        if (searchForm) {
-          searchForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-
-            // Usamos el encadenamiento opcional (?.) por si input llega a ser null
-            const query = input?.value.trim();
-            if (!query || !resultsGrid) return;
-
-            // Mostrar estado de carga
-            resultsGrid.innerHTML = '<p class="text-center font-mono-readout text-[var(--neon-cyan)] col-span-full py-10 animate-pulse">Sintonizando frecuencias emocionales...</p>';
-            if(resultsCount) resultsCount.innerText = "Buscando sintonía...";
-
-            try {
-              // Hacemos la petición a tu servidor FastAPI
-              const response = await fetch("https://feelingsongs.onrender.com/api/buscar", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ emocion: query }),
-              });
-
-              if (!response.ok) {
-                throw new Error(`Error HTTP! status: ${response.status}`);
-              }
-
-              const data = await response.json();
-              const canciones = data.resultados;
-
-              // Limpiamos el grid
-              resultsGrid.innerHTML = ''; 
-
-              if (canciones.length === 0) {
-                resultsGrid.innerHTML = '<p class="text-center text-[var(--text-muted)] col-span-full py-10">No encontramos sintonía para esta emoción.</p>';
-                if(resultsCount) resultsCount.innerText = "0 canciones sintonizadas";
-                return;
-              }
-
-              if(resultsCount) resultsCount.innerText = `${canciones.length} canciones sintonizadas con tu búsqueda`;
-
-              // Construimos las tarjetas dinámicamente manteniendo tu diseño synth-wave original
-              // Le decimos a TS que 'r' puede ser cualquier cosa con ': any' para que no arroje error
-              canciones.forEach((r: any) => {
-                const porcentaje = parseInt(r.match);
-                const color = colorDeSenal(porcentaje);
-                const intensidad = porcentaje >= 90 ? "FUERTE" : porcentaje >= 80 ? "MEDIA" : "DÉBIL";
-                
-                const cardHTML = `
-                  <article class="group relative overflow-hidden rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)]/60 p-6 backdrop-blur transition duration-300 hover:-translate-y-1.5">
-                    <div
-                      class="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition duration-300 group-hover:opacity-100"
-                      style="box-shadow: 0 0 0 1px color-mix(in srgb, ${color} 45%, transparent), 0 0 30px -8px ${color};"
-                    ></div>
-                    <div class="relative z-10 flex items-center gap-5">
-                      <div
-                        class="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full"
-                        style="background: conic-gradient(from -90deg, ${color} ${porcentaje}%, rgba(255,255,255,0.08) ${porcentaje}% 100%);"
-                      >
-                        <div class="flex h-[68px] w-[68px] flex-col items-center justify-center rounded-full bg-[var(--bg-elevated)]">
-                          <span class="font-mono-readout text-lg font-bold text-[var(--text-primary)]">
-                            ${r.match}%
-                          </span>
-                        </div>
-                      </div>
-                      <div class="min-w-0">
-                        <h3 class="truncate text-lg font-semibold text-[var(--text-primary)]">
-                          ${r.titulo}
-                        </h3>
-                        <p class="truncate text-sm text-[var(--text-muted)]">
-                          ${r.artista} · ${r.anio}
-                        </p>
-                        <p
-                          class="font-mono-readout mt-2 text-[11px] tracking-wide"
-                          style="color: ${color}"
-                        >
-                          SEÑAL ${intensidad}
-                        </p>
-                      </div>
-                    </div>
-                  </article>
-                `;
-                resultsGrid.insertAdjacentHTML('beforeend', cardHTML);
-              });
-
-            } catch (error) {
-              console.error("Error al buscar:", error);
-              resultsGrid.innerHTML = '<p class="text-center text-red-500 col-span-full py-10">Error de conexión. Verifica que el servidor FastAPI esté corriendo.</p>';
-              if(resultsCount) resultsCount.innerText = "Fallo de conexión";
+ 
+        form?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const query = input?.value.trim();
+          if (!query) return;
+ 
+          grid.innerHTML = '<p class="col-span-full py-10 text-center text-lg font-bold">Poniendo el disco...</p>';
+          if (contador) contador.innerText = "Buscando tu sintonía...";
+ 
+          try {
+            const response = await fetch("http://localhost:8000/api/buscar", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ emocion: query }),
+            });
+            if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+ 
+            const data = await response.json();
+            const canciones: Cancion[] = data.resultados || [];
+ 
+            if (canciones.length === 0) {
+              grid.innerHTML = '<p class="col-span-full py-10 text-center text-lg font-medium">No encontramos una canción para esta emoción. Prueba describiéndola con otras palabras.</p>';
+              if (contador) contador.innerText = "0 canciones sintonizadas";
+              return;
             }
-          });
-        }
+            pintar(canciones, grid, contador);
+          } catch (error) {
+            console.error("Error al buscar:", error);
+            grid.innerHTML = '<p class="col-span-full py-10 text-center text-lg font-bold text-[#b3261e]">No se pudo conectar con el servidor. Revisa que FastAPI esté corriendo.</p>';
+            if (contador) contador.innerText = "Fallo de conexión";
+          }
+        });
       });
     </script>
   </body>
 </html>
+ 
